@@ -1,0 +1,245 @@
+.lesson-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-primary);
+}
+
+.lesson-panel-header {
+  padding: 20px 24px 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.lesson-meta {
+  margin-bottom: 10px;
+}
+
+.lesson-type-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.lesson-type-badge.type-lesson {
+  background: rgba(88, 166, 255, 0.15);
+  color: var(--accent-blue);
+}
+
+.lesson-type-badge.type-exercise {
+  background: rgba(63, 185, 80, 0.15);
+  color: var(--accent-green);
+}
+
+.lesson-type-badge.type-quiz {
+  background: rgba(210, 168, 255, 0.15);
+  color: var(--accent-purple);
+}
+
+.lesson-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.lesson-content {
+  flex: 1;
+  padding: 20px 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.lesson-content h1, .lesson-content h2, .lesson-content h3 {
+  color: var(--text-primary);
+  margin: 20px 0 10px;
+  font-weight: 600;
+}
+
+.lesson-content h2 { font-size: 18px; }
+.lesson-content h3 { font-size: 15px; color: var(--accent-blue); }
+
+.lesson-content p {
+  margin: 8px 0;
+}
+
+.lesson-content strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.lesson-content code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent-orange);
+}
+
+.lesson-content .code-block {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.lesson-content .code-block code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lesson-content .lang-html .code-block code { color: #f16529; }
+
+.lesson-content ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.lesson-content li {
+  margin: 4px 0;
+}
+
+.lesson-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.lesson-content td {
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  color: var(--text-secondary);
+}
+
+.lesson-content tr:first-child td {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.check-item {
+  color: var(--accent-green) !important;
+  font-weight: 500;
+}
+
+.lesson-actions {
+  display: flex;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.btn-load-code {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--accent-blue);
+  color: #0d1117;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+
+.btn-load-code:hover {
+  background: #79bbff;
+  transform: translateY(-1px);
+}
+
+.btn-mark-done {
+  padding: 8px 16px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+
+.btn-mark-done:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+.btn-mark-done.done {
+  background: rgba(63, 185, 80, 0.1);
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+/* Empty state */
+.lesson-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  max-width: 500px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-state h2 {
+  font-size: 24px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.empty-state > p {
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  font-size: 15px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.feature-card span:first-child {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.feature-card strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}

@@ -1,0 +1,195 @@
+import { useState, useCallback } from 'react';
+import Header from './components/Header';
+import Sidebar from './components/Sidebar';
+import LessonPanel from './components/LessonPanel';
+import CodeEditor from './components/CodeEditor';
+import OutputPanel from './components/OutputPanel';
+import ChatPanel from './components/ChatPanel';
+import { LESSONS } from './data/lessons';
+import './App.css';
+
+const DEFAULT_CODE = {
+  html: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Page</title>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+    <p>Start coding here...</p>
+  </body>
+</html>`,
+  css: `/* Write your CSS here */
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f4f8;
+  color: #333;
+}
+
+h1 {
+  color: steelblue;
+  text-align: center;
+}`,
+  javascript: `// Write your JavaScript here
+console.log("Hello, World!");
+
+// Try changing the page
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.innerHTML = '<h1>JS is running!</h1>';
+});`,
+  python: `# Write your Python here
+print("Hello, World!")
+
+name = "Thabo"
+print(f"Welcome, {name}!")`,
+};
+
+function buildIframeContent(code, language) {
+  if (language === 'css') {
+    return `<!DOCTYPE html><html><head><style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      ${code}
+    </style></head><body>
+      <h1>CSS Preview</h1>
+      <p>Your CSS is applied to this page.</p>
+      <div class="box">A styled box</div>
+      <button>A styled button</button>
+    </body></html>`;
+  }
+  if (language === 'javascript') {
+    return `<!DOCTYPE html><html><head></head><body>
+      <div id="output" style="font-family:sans-serif;padding:16px"></div>
+      <script>
+        console.log = (...a) => { window.parent.postMessage({type:'log',level:'log',args:a.map(String)},'*'); };
+        console.warn = (...a) => { window.parent.postMessage({type:'log',level:'warn',args:a.map(String)},'*'); };
+        console.error = (...a) => { window.parent.postMessage({type:'log',level:'error',args:a.map(String)},'*'); };
+        try { ${code} } catch(e) { window.parent.postMessage({type:'log',level:'error',args:['Error: '+e.message]},'*'); }
+      <\/script>
+    </body></html>`;
+  }
+  return code; // html passes through as-is
+}
+
+export default function App() {
+  const [activeLanguage, setActiveLanguage] = useState('html');
+  const [activeLesson, setActiveLesson] = useState(null);
+  const [codeByLang, setCodeByLang] = useState(DEFAULT_CODE);
+  const [iframeContent, setIframeContent] = useState(null);
+  const [pyRunTrigger, setPyRunTrigger] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState({});
+  const [activeRightPanel, setActiveRightPanel] = useState('preview');
+
+  const code = codeByLang[activeLanguage] || '';
+
+  const handleCodeChange = useCallback((newCode) => {
+    setCodeByLang(prev => ({ ...prev, [activeLanguage]: newCode }));
+  }, [activeLanguage]);
+
+  const handleLanguageChange = (lang) => {
+    setActiveLanguage(lang);
+    setActiveLesson(null);
+    setIframeContent(null);
+  };
+
+  const handleRun = useCallback(() => {
+    const lang = activeLanguage;
+    const currentCode = codeByLang[lang] || '';
+    setRunning(true);
+    setTimeout(() => setRunning(false), 800);
+    if (lang === 'python') {
+      setPyRunTrigger(t => t + 1);
+    } else {
+      setIframeContent(buildIframeContent(currentCode, lang));
+    }
+  }, [activeLanguage, codeByLang]);
+
+  const handleLoadCode = (starterCode) => {
+    setCodeByLang(prev => ({ ...prev, [activeLanguage]: starterCode }));
+  };
+
+  const handleMarkDone = () => {
+    if (activeLesson) {
+      setProgress(prev => ({ ...prev, [activeLesson.id]: true }));
+      const lessons = LESSONS[activeLanguage] || [];
+      const idx = lessons.findIndex(l => l.id === activeLesson.id);
+      if (idx < lessons.length - 1) {
+        setActiveLesson(lessons[idx + 1]);
+      }
+    }
+  };
+
+  return (
+    <div className="app">
+      <Header
+        activeLanguage={activeLanguage}
+        onLanguageChange={handleLanguageChange}
+        onRun={handleRun}
+        running={running}
+      />
+
+      <div className="app-body">
+        <Sidebar
+          activeLanguage={activeLanguage}
+          activeLesson={activeLesson}
+          onSelectLesson={setActiveLesson}
+          progress={progress}
+        />
+
+        <main className="main-area">
+          <div className="panel lesson-pane">
+            <LessonPanel
+              lesson={activeLesson}
+              onLoadCode={handleLoadCode}
+              onMarkDone={handleMarkDone}
+              isDone={activeLesson ? !!progress[activeLesson.id] : false}
+            />
+          </div>
+
+          <div className="resizer" />
+
+          <div className="panel editor-pane">
+            <CodeEditor
+              code={code}
+              language={activeLanguage}
+              onChange={handleCodeChange}
+              onRun={handleRun}
+            />
+          </div>
+
+          <div className="resizer" />
+
+          <div className="panel right-pane">
+            <div className="right-tabs">
+              <button
+                className={`right-tab ${activeRightPanel === 'preview' ? 'active' : ''}`}
+                onClick={() => setActiveRightPanel('preview')}
+              >
+                {activeLanguage === 'python' ? '📄 Output' : '🌐 Preview'}
+              </button>
+              <button
+                className={`right-tab ${activeRightPanel === 'chat' ? 'active' : ''}`}
+                onClick={() => setActiveRightPanel('chat')}
+              >
+                🤖 AI Tutor
+              </button>
+            </div>
+
+            <div className="right-panel-content">
+              {activeRightPanel === 'preview' ? (
+                <OutputPanel
+                  iframeContent={iframeContent}
+                  language={activeLanguage}
+                  pyCode={code}
+                  pyRunTrigger={pyRunTrigger}
+                />
+              ) : (
+                <ChatPanel />
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
