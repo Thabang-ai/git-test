@@ -1,4 +1,5 @@
 import { LESSONS } from '../data/lessons';
+import { QUIZZES } from '../data/quizzes';
 import './Sidebar.css';
 
 const TYPE_ICONS = {
@@ -15,22 +16,25 @@ const TYPE_LABELS = {
   project: 'Project',
 };
 
-export default function Sidebar({ activeLanguage, activeLesson, onSelectLesson, progress }) {
+export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, onSelectLesson, onSelectQuiz, progress }) {
   const lessons = LESSONS[activeLanguage] || [];
+  const quizzes = QUIZZES[activeLanguage] || [];
+  const allItems = [...lessons, ...quizzes];
+  const doneCount = allItems.filter(item => progress[item.id]).length;
 
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
         <span className="sidebar-title">Curriculum</span>
         <span className="progress-badge">
-          {lessons.filter(l => progress[l.id]).length}/{lessons.length}
+          {doneCount}/{allItems.length}
         </span>
       </div>
-      {lessons.length > 0 && (
+      {allItems.length > 0 && (
         <div className="sidebar-progress-bar">
           <div
             className="sidebar-progress-fill"
-            style={{ width: `${(lessons.filter(l => progress[l.id]).length / lessons.length) * 100}%` }}
+            style={{ width: `${(doneCount / allItems.length) * 100}%` }}
           />
         </div>
       )}
@@ -58,7 +62,32 @@ export default function Sidebar({ activeLanguage, activeLesson, onSelectLesson, 
           );
         })}
 
-        {lessons.length === 0 && (
+        {quizzes.length > 0 && (
+          <>
+            <div className="sidebar-section-label">Quizzes</div>
+            {quizzes.map((quiz, index) => {
+              const isActive = activeQuiz?.id === quiz.id;
+              const isDone = progress[quiz.id];
+
+              return (
+                <button
+                  key={quiz.id}
+                  className={`lesson-item quiz-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
+                  onClick={() => onSelectQuiz(quiz)}
+                >
+                  <span className="lesson-num">{lessons.length + index + 1}</span>
+                  <span className="lesson-info">
+                    <span className="lesson-title-text">{quiz.title}</span>
+                    <span className="lesson-type">🧪 Quiz</span>
+                  </span>
+                  {isDone && <span className="done-check">✓</span>}
+                </button>
+              );
+            })}
+          </>
+        )}
+
+        {allItems.length === 0 && (
           <div className="empty-lessons">
             <p>More lessons coming soon!</p>
           </div>

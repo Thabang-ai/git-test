@@ -5,7 +5,9 @@ import LessonPanel from './components/LessonPanel';
 import CodeEditor from './components/CodeEditor';
 import OutputPanel from './components/OutputPanel';
 import ChatPanel from './components/ChatPanel';
+import QuizPanel from './components/QuizPanel';
 import { LESSONS } from './data/lessons';
+import { QUIZZES } from './data/quizzes';
 import './App.css';
 
 const DEFAULT_CODE = {
@@ -79,6 +81,8 @@ export default function App() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState({});
   const [activeRightPanel, setActiveRightPanel] = useState('preview');
+  const [activeQuiz, setActiveQuiz] = useState(null);
+  const [aiReviewMessage, setAiReviewMessage] = useState(null);
 
   const code = codeByLang[activeLanguage] || '';
 
@@ -89,7 +93,24 @@ export default function App() {
   const handleLanguageChange = (lang) => {
     setActiveLanguage(lang);
     setActiveLesson(null);
+    setActiveQuiz(null);
     setIframeContent(null);
+  };
+
+  const handleSelectQuiz = (quiz) => {
+    setActiveQuiz(quiz);
+    setActiveLesson(null);
+  };
+
+  const handleSelectLesson = (lesson) => {
+    setActiveLesson(lesson);
+    setActiveQuiz(null);
+  };
+
+  const handleAskAI = (codeToReview) => {
+    setCodeByLang(prev => ({ ...prev, [activeLanguage]: codeToReview }));
+    setAiReviewMessage(`Please review my quiz code and help me fix it:\n\`\`\`\n${codeToReview}\n\`\`\``);
+    setActiveRightPanel('chat');
   };
 
   const handleRun = useCallback(() => {
@@ -132,18 +153,31 @@ export default function App() {
         <Sidebar
           activeLanguage={activeLanguage}
           activeLesson={activeLesson}
-          onSelectLesson={setActiveLesson}
+          activeQuiz={activeQuiz}
+          onSelectLesson={handleSelectLesson}
+          onSelectQuiz={handleSelectQuiz}
           progress={progress}
         />
 
         <main className="main-area">
           <div className="panel lesson-pane">
-            <LessonPanel
-              lesson={activeLesson}
-              onLoadCode={handleLoadCode}
-              onMarkDone={handleMarkDone}
-              isDone={activeLesson ? !!progress[activeLesson.id] : false}
-            />
+            {activeQuiz ? (
+              <QuizPanel
+                quiz={activeQuiz}
+                onDone={() => {
+                  setProgress(prev => ({ ...prev, [activeQuiz.id]: true }));
+                  setActiveQuiz(null);
+                }}
+                onAskAI={handleAskAI}
+              />
+            ) : (
+              <LessonPanel
+                lesson={activeLesson}
+                onLoadCode={handleLoadCode}
+                onMarkDone={handleMarkDone}
+                isDone={activeLesson ? !!progress[activeLesson.id] : false}
+              />
+            )}
           </div>
 
           <div className="resizer" />
@@ -184,7 +218,12 @@ export default function App() {
                   pyRunTrigger={pyRunTrigger}
                 />
               ) : (
-                <ChatPanel activeLesson={activeLesson} userCode={code} />
+                <ChatPanel
+                  activeLesson={activeLesson}
+                  userCode={code}
+                  initialMessage={aiReviewMessage}
+                  key={aiReviewMessage}
+                />
               )}
             </div>
           </div>

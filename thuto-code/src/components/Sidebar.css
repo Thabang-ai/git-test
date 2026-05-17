@@ -139,6 +139,27 @@
   font-size: 13px;
 }
 
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 10px 4px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.quiz-item .lesson-num {
+  background: rgba(210, 168, 255, 0.15);
+  color: var(--accent-purple);
+}
+
+.quiz-item.active .lesson-num {
+  background: var(--accent-purple);
+  color: #0d1117;
+}
+
 .sidebar-footer {
   padding: 10px;
   border-top: 1px solid var(--border);

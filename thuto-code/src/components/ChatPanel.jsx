@@ -44,7 +44,7 @@ function MessageBubble({ msg }) {
   );
 }
 
-export default function ChatPanel({ activeLesson, userCode }) {
+export default function ChatPanel({ activeLesson, userCode, initialMessage }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -56,6 +56,7 @@ export default function ChatPanel({ activeLesson, userCode }) {
   const [serverOk, setServerOk] = useState(null);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const sentInitial = useRef(false);
 
   // Check server health on mount
   useEffect(() => {
@@ -64,6 +65,15 @@ export default function ChatPanel({ activeLesson, userCode }) {
       .then(() => setServerOk(true))
       .catch(() => setServerOk(false));
   }, []);
+
+  // Auto-send initialMessage when provided (e.g., AI code review from quiz)
+  useEffect(() => {
+    if (initialMessage && !sentInitial.current) {
+      sentInitial.current = true;
+      sendMessage(initialMessage);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMessage]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
