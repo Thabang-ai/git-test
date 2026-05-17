@@ -160,6 +160,16 @@
   color: #0d1117;
 }
 
+.project-item .lesson-num {
+  background: rgba(255, 166, 87, 0.15);
+  color: var(--accent-orange);
+}
+
+.project-item.active .lesson-num {
+  background: var(--accent-orange);
+  color: #0d1117;
+}
+
 .sidebar-footer {
   padding: 10px;
   border-top: 1px solid var(--border);

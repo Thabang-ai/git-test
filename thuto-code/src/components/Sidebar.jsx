@@ -1,5 +1,6 @@
 import { LESSONS } from '../data/lessons';
 import { QUIZZES } from '../data/quizzes';
+import { PROJECTS } from '../data/projects';
 import './Sidebar.css';
 
 const TYPE_ICONS = {
@@ -16,9 +17,11 @@ const TYPE_LABELS = {
   project: 'Project',
 };
 
-export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, onSelectLesson, onSelectQuiz, progress }) {
+export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, activeProject, onSelectLesson, onSelectQuiz, onSelectProject, progress }) {
+  // activeProject is a boolean (showProject) passed from App
   const lessons = LESSONS[activeLanguage] || [];
   const quizzes = QUIZZES[activeLanguage] || [];
+  const projects = PROJECTS[activeLanguage] || [];
   const allItems = [...lessons, ...quizzes];
   const doneCount = allItems.filter(item => progress[item.id]).length;
 
@@ -84,6 +87,22 @@ export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, onSe
                 </button>
               );
             })}
+          </>
+        )}
+
+        {projects.length > 0 && (
+          <>
+            <div className="sidebar-section-label">Projects</div>
+            <button
+              className={`lesson-item project-item ${activeProject ? 'active' : ''}`}
+              onClick={() => onSelectProject()}
+            >
+              <span className="lesson-num" style={{ fontSize: '14px' }}>🚀</span>
+              <span className="lesson-info">
+                <span className="lesson-title-text">Build Apps</span>
+                <span className="lesson-type">{projects.length} guided project{projects.length !== 1 ? 's' : ''}</span>
+              </span>
+            </button>
           </>
         )}
 

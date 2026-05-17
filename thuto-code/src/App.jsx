@@ -6,10 +6,12 @@ import CodeEditor from './components/CodeEditor';
 import OutputPanel from './components/OutputPanel';
 import ChatPanel from './components/ChatPanel';
 import QuizPanel from './components/QuizPanel';
+import ProjectPanel from './components/ProjectPanel';
 import AuthPage from './components/AuthPage';
 import { useAuth } from './contexts/AuthContext';
 import { LESSONS } from './data/lessons';
 import { QUIZZES } from './data/quizzes';
+import { PROJECTS } from './data/projects';
 import './App.css';
 
 const DEFAULT_CODE = {
@@ -84,6 +86,8 @@ function EditorApp() {
   const [progress, setProgress] = useState({});
   const [activeRightPanel, setActiveRightPanel] = useState('preview');
   const [activeQuiz, setActiveQuiz] = useState(null);
+  const [showProject, setShowProject] = useState(false);
+  const [projectProgress, setProjectProgress] = useState({});
   const [aiReviewMessage, setAiReviewMessage] = useState(null);
 
   const code = codeByLang[activeLanguage] || '';
@@ -96,16 +100,25 @@ function EditorApp() {
     setActiveLanguage(lang);
     setActiveLesson(null);
     setActiveQuiz(null);
+    setShowProject(false);
     setIframeContent(null);
   };
 
   const handleSelectQuiz = (quiz) => {
     setActiveQuiz(quiz);
     setActiveLesson(null);
+    setShowProject(false);
   };
 
   const handleSelectLesson = (lesson) => {
     setActiveLesson(lesson);
+    setActiveQuiz(null);
+    setShowProject(false);
+  };
+
+  const handleSelectProject = () => {
+    setShowProject(true);
+    setActiveLesson(null);
     setActiveQuiz(null);
   };
 
@@ -156,14 +169,26 @@ function EditorApp() {
           activeLanguage={activeLanguage}
           activeLesson={activeLesson}
           activeQuiz={activeQuiz}
+          activeProject={showProject}
           onSelectLesson={handleSelectLesson}
           onSelectQuiz={handleSelectQuiz}
+          onSelectProject={handleSelectProject}
           progress={progress}
         />
 
         <main className="main-area">
           <div className="panel lesson-pane">
-            {activeQuiz ? (
+            {showProject ? (
+              <ProjectPanel
+                projects={PROJECTS[activeLanguage] || []}
+                onLoadCode={handleLoadCode}
+                projectProgress={projectProgress}
+                onMarkStepDone={(projectId, step) => {
+                  setProjectProgress(prev => ({ ...prev, [projectId]: step + 1 }));
+                  setProgress(prev => ({ ...prev, [projectId]: true }));
+                }}
+              />
+            ) : activeQuiz ? (
               <QuizPanel
                 quiz={activeQuiz}
                 onDone={() => {
