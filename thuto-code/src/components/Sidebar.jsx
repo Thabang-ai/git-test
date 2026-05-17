@@ -23,9 +23,17 @@ export default function Sidebar({ activeLanguage, activeLesson, onSelectLesson, 
       <div className="sidebar-header">
         <span className="sidebar-title">Curriculum</span>
         <span className="progress-badge">
-          {Object.keys(progress).filter(k => k.startsWith(activeLanguage)).length}/{lessons.length}
+          {lessons.filter(l => progress[l.id]).length}/{lessons.length}
         </span>
       </div>
+      {lessons.length > 0 && (
+        <div className="sidebar-progress-bar">
+          <div
+            className="sidebar-progress-fill"
+            style={{ width: `${(lessons.filter(l => progress[l.id]).length / lessons.length) * 100}%` }}
+          />
+        </div>
+      )}
 
       <div className="lesson-list">
         {lessons.map((lesson, index) => {

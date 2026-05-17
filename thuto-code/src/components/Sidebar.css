@@ -25,6 +25,18 @@
   color: var(--text-muted);
 }
 
+.sidebar-progress-bar {
+  height: 3px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-progress-fill {
+  height: 100%;
+  background: var(--accent-green);
+  transition: width 0.4s ease;
+}
+
 .progress-badge {
   font-size: 11px;
   background: var(--bg-tertiary);
