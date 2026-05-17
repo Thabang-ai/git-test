@@ -1,7 +1,14 @@
 import { LANGUAGES } from '../data/lessons';
+import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
 export default function Header({ activeLanguage, onLanguageChange, onRun, running }) {
+  const { currentUser, logout } = useAuth();
+
+  const initials = currentUser?.displayName
+    ? currentUser.displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : currentUser?.email?.[0]?.toUpperCase() || '?';
+
   return (
     <header className="header">
       <div className="header-brand">
@@ -37,6 +44,17 @@ export default function Header({ activeLanguage, onLanguageChange, onRun, runnin
             <><span className="run-icon">▶</span> Run</>
           )}
         </button>
+
+        <div className="user-menu">
+          <div className="user-avatar" title={currentUser?.displayName || currentUser?.email}>
+            {initials}
+          </div>
+          <div className="user-dropdown">
+            <div className="user-dropdown-name">{currentUser?.displayName || 'Learner'}</div>
+            <div className="user-dropdown-email">{currentUser?.email}</div>
+            <button className="logout-btn" onClick={logout}>Sign Out</button>
+          </div>
+        </div>
       </div>
     </header>
   );

@@ -6,6 +6,8 @@ import CodeEditor from './components/CodeEditor';
 import OutputPanel from './components/OutputPanel';
 import ChatPanel from './components/ChatPanel';
 import QuizPanel from './components/QuizPanel';
+import AuthPage from './components/AuthPage';
+import { useAuth } from './contexts/AuthContext';
 import { LESSONS } from './data/lessons';
 import { QUIZZES } from './data/quizzes';
 import './App.css';
@@ -69,10 +71,10 @@ function buildIframeContent(code, language) {
       <\/script>
     </body></html>`;
   }
-  return code; // html passes through as-is
+  return code;
 }
 
-export default function App() {
+function EditorApp() {
   const [activeLanguage, setActiveLanguage] = useState('html');
   const [activeLesson, setActiveLesson] = useState(null);
   const [codeByLang, setCodeByLang] = useState(DEFAULT_CODE);
@@ -231,4 +233,9 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+export default function App() {
+  const { currentUser } = useAuth();
+  return currentUser ? <EditorApp /> : <AuthPage />;
 }
