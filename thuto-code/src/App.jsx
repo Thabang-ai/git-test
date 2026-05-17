@@ -184,7 +184,7 @@ export default function App() {
                   pyRunTrigger={pyRunTrigger}
                 />
               ) : (
-                <ChatPanel />
+                <ChatPanel activeLesson={activeLesson} userCode={code} />
               )}
             </div>
           </div>
