@@ -21,17 +21,18 @@
   --accent-yellow: #e3b341;
   --font-mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mobile-nav-height: 60px;
 }
 
 html, body, #root {
   height: 100%;
   width: 100%;
-  overflow: hidden;
   font-family: var(--font-sans);
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 14px;
   line-height: 1.5;
+  overflow: hidden;
 }
 
 button {
@@ -41,6 +42,8 @@ button {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible {

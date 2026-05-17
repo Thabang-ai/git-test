@@ -90,6 +90,10 @@ function EditorApp() {
   const [projectProgress, setProjectProgress] = useState({});
   const [aiReviewMessage, setAiReviewMessage] = useState(null);
 
+  // Mobile state
+  const [mobilePanel, setMobilePanel] = useState('lesson');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const code = codeByLang[activeLanguage] || '';
 
   const handleCodeChange = useCallback((newCode) => {
@@ -102,30 +106,38 @@ function EditorApp() {
     setActiveQuiz(null);
     setShowProject(false);
     setIframeContent(null);
+    setSidebarOpen(false);
   };
 
   const handleSelectQuiz = (quiz) => {
     setActiveQuiz(quiz);
     setActiveLesson(null);
     setShowProject(false);
+    setSidebarOpen(false);
+    setMobilePanel('lesson');
   };
 
   const handleSelectLesson = (lesson) => {
     setActiveLesson(lesson);
     setActiveQuiz(null);
     setShowProject(false);
+    setSidebarOpen(false);
+    setMobilePanel('lesson');
   };
 
   const handleSelectProject = () => {
     setShowProject(true);
     setActiveLesson(null);
     setActiveQuiz(null);
+    setSidebarOpen(false);
+    setMobilePanel('lesson');
   };
 
   const handleAskAI = (codeToReview) => {
     setCodeByLang(prev => ({ ...prev, [activeLanguage]: codeToReview }));
     setAiReviewMessage(`Please review my quiz code and help me fix it:\n\`\`\`\n${codeToReview}\n\`\`\``);
     setActiveRightPanel('chat');
+    setMobilePanel('output');
   };
 
   const handleRun = useCallback(() => {
@@ -138,10 +150,13 @@ function EditorApp() {
     } else {
       setIframeContent(buildIframeContent(currentCode, lang));
     }
+    setActiveRightPanel('preview');
+    setMobilePanel('output');
   }, [activeLanguage, codeByLang]);
 
   const handleLoadCode = (starterCode) => {
     setCodeByLang(prev => ({ ...prev, [activeLanguage]: starterCode }));
+    setMobilePanel('editor');
   };
 
   const handleMarkDone = () => {
@@ -155,6 +170,10 @@ function EditorApp() {
     }
   };
 
+  const lessonPaneActive = mobilePanel === 'lesson';
+  const editorPaneActive = mobilePanel === 'editor';
+  const outputPaneActive = mobilePanel === 'output';
+
   return (
     <div className="app">
       <Header
@@ -162,9 +181,16 @@ function EditorApp() {
         onLanguageChange={handleLanguageChange}
         onRun={handleRun}
         running={running}
+        onMenuToggle={() => setSidebarOpen(v => !v)}
       />
 
       <div className="app-body">
+        {/* Sidebar overlay for mobile */}
+        <div
+          className={`sidebar-overlay${sidebarOpen ? ' open' : ''}`}
+          onClick={() => setSidebarOpen(false)}
+        />
+
         <Sidebar
           activeLanguage={activeLanguage}
           activeLesson={activeLesson}
@@ -174,10 +200,12 @@ function EditorApp() {
           onSelectQuiz={handleSelectQuiz}
           onSelectProject={handleSelectProject}
           progress={progress}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
         />
 
         <main className="main-area">
-          <div className="panel lesson-pane">
+          <div className={`panel lesson-pane${lessonPaneActive ? ' panel-active' : ''}`}>
             {showProject ? (
               <ProjectPanel
                 projects={PROJECTS[activeLanguage] || []}
@@ -209,7 +237,7 @@ function EditorApp() {
 
           <div className="resizer" />
 
-          <div className="panel editor-pane">
+          <div className={`panel editor-pane${editorPaneActive ? ' panel-active' : ''}`}>
             <CodeEditor
               code={code}
               language={activeLanguage}
@@ -220,7 +248,7 @@ function EditorApp() {
 
           <div className="resizer" />
 
-          <div className="panel right-pane">
+          <div className={`panel right-pane${outputPaneActive ? ' panel-active' : ''}`}>
             <div className="right-tabs">
               <button
                 className={`right-tab ${activeRightPanel === 'preview' ? 'active' : ''}`}
@@ -256,6 +284,31 @@ function EditorApp() {
           </div>
         </main>
       </div>
+
+      {/* Mobile bottom navigation */}
+      <nav className="mobile-nav">
+        <button
+          className={`mobile-nav-btn${lessonPaneActive ? ' active' : ''}`}
+          onClick={() => setMobilePanel('lesson')}
+        >
+          <span className="mobile-nav-icon">📖</span>
+          <span className="mobile-nav-label">Lesson</span>
+        </button>
+        <button
+          className={`mobile-nav-btn${editorPaneActive ? ' active' : ''}`}
+          onClick={() => setMobilePanel('editor')}
+        >
+          <span className="mobile-nav-icon">✏️</span>
+          <span className="mobile-nav-label">Code</span>
+        </button>
+        <button
+          className={`mobile-nav-btn${outputPaneActive ? ' active' : ''}`}
+          onClick={() => setMobilePanel('output')}
+        >
+          <span className="mobile-nav-icon">🌐</span>
+          <span className="mobile-nav-label">Output</span>
+        </button>
+      </nav>
     </div>
   );
 }

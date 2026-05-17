@@ -17,8 +17,7 @@ const TYPE_LABELS = {
   project: 'Project',
 };
 
-export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, activeProject, onSelectLesson, onSelectQuiz, onSelectProject, progress }) {
-  // activeProject is a boolean (showProject) passed from App
+export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, activeProject, onSelectLesson, onSelectQuiz, onSelectProject, progress, open, onClose }) {
   const lessons = LESSONS[activeLanguage] || [];
   const quizzes = QUIZZES[activeLanguage] || [];
   const projects = PROJECTS[activeLanguage] || [];
@@ -26,12 +25,13 @@ export default function Sidebar({ activeLanguage, activeLesson, activeQuiz, acti
   const doneCount = allItems.filter(item => progress[item.id]).length;
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${open ? ' open' : ''}`}>
       <div className="sidebar-header">
         <span className="sidebar-title">Curriculum</span>
-        <span className="progress-badge">
-          {doneCount}/{allItems.length}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="progress-badge">{doneCount}/{allItems.length}</span>
+          <button className="sidebar-close" onClick={onClose} aria-label="Close menu">✕</button>
+        </div>
       </div>
       {allItems.length > 0 && (
         <div className="sidebar-progress-bar">

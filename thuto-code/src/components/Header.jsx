@@ -2,7 +2,7 @@ import { LANGUAGES } from '../data/lessons';
 import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
-export default function Header({ activeLanguage, onLanguageChange, onRun, running }) {
+export default function Header({ activeLanguage, onLanguageChange, onRun, running, onMenuToggle }) {
   const { currentUser, logout } = useAuth();
 
   const initials = currentUser?.displayName
@@ -11,6 +11,12 @@ export default function Header({ activeLanguage, onLanguageChange, onRun, runnin
 
   return (
     <header className="header">
+      <button className="menu-btn" onClick={onMenuToggle} aria-label="Open curriculum">
+        <span className="hamburger">
+          <span /><span /><span />
+        </span>
+      </button>
+
       <div className="header-brand">
         <span className="brand-icon">{'</>'}</span>
         <span className="brand-name">Thuto Code</span>

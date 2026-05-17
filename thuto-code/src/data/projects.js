@@ -1004,7 +1004,7 @@ Key concepts used:
 
       // Update the stats
       document.getElementById('stats').textContent =
-        `${tasks.length} task${tasks.length !== 1 ? 's' : ''}`;
+        tasks.length + ' task' + (tasks.length !== 1 ? 's' : '');
     }
 
     // Allow pressing Enter to add a task
@@ -1101,13 +1101,12 @@ New techniques:
       tasks.forEach(task => {
         const li = document.createElement('li');
         li.className = 'todo-item';
-        li.innerHTML = \`
-          <div class="todo-check \${task.done ? 'done' : ''}" onclick="toggleTask(\${task.id})">
-            \${task.done ? '✓' : ''}
-          </div>
-          <span class="todo-text \${task.done ? 'done' : ''}">\${task.text}</span>
-          <button class="delete-btn" onclick="deleteTask(\${task.id})">×</button>
-        \`;
+        li.innerHTML =
+          '<div class="todo-check ' + (task.done ? 'done' : '') + '" onclick="toggleTask(' + task.id + ')">' +
+            (task.done ? '✓' : '') +
+          '</div>' +
+          '<span class="todo-text ' + (task.done ? 'done' : '') + '">' + task.text + '</span>' +
+          '<button class="delete-btn" onclick="deleteTask(' + task.id + ')">×</button>';
         list.appendChild(li);
       });
 
@@ -1115,7 +1114,7 @@ New techniques:
       document.getElementById('stats').textContent =
         tasks.length === 0
           ? '0 tasks'
-          : \`\${done}/\${tasks.length} done\`;
+          : done + '/' + tasks.length + ' done';
     }
 
     document.getElementById('taskInput').addEventListener('keydown', e => {
@@ -1251,19 +1250,18 @@ New concepts:
       visible.forEach(task => {
         const li = document.createElement('li');
         li.className = 'todo-item';
-        li.innerHTML = \`
-          <div class="todo-check \${task.done ? 'done' : ''}" onclick="toggleTask(\${task.id})">
-            \${task.done ? '✓' : ''}
-          </div>
-          <span class="todo-text \${task.done ? 'done' : ''}">\${task.text}</span>
-          <button class="delete-btn" onclick="deleteTask(\${task.id})">×</button>
-        \`;
+        li.innerHTML =
+          '<div class="todo-check ' + (task.done ? 'done' : '') + '" onclick="toggleTask(' + task.id + ')">' +
+            (task.done ? '✓' : '') +
+          '</div>' +
+          '<span class="todo-text ' + (task.done ? 'done' : '') + '">' + task.text + '</span>' +
+          '<button class="delete-btn" onclick="deleteTask(' + task.id + ')">×</button>';
         list.appendChild(li);
       });
 
       const done = tasks.filter(t => t.done).length;
       document.getElementById('statsText').textContent =
-        tasks.length === 0 ? '0 tasks' : \`\${done}/\${tasks.length} done\`;
+        tasks.length === 0 ? '0 tasks' : done + '/' + tasks.length + ' done';
     }
 
     document.getElementById('taskInput').addEventListener('keydown', e => {

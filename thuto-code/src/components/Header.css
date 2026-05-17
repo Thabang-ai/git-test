@@ -1,8 +1,8 @@
 .header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
+  gap: 8px;
+  padding: 0 12px;
   height: 52px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
@@ -10,6 +10,40 @@
   user-select: none;
 }
 
+/* ── Hamburger (mobile only) ───────────────────────────────── */
+.menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+
+.menu-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+}
+
+.hamburger span {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+/* ── Brand ─────────────────────────────────────────────────── */
 .header-brand {
   display: flex;
   align-items: center;
@@ -38,6 +72,7 @@
   border-radius: 10px;
 }
 
+/* ── Language tabs ─────────────────────────────────────────── */
 .lang-tabs {
   display: flex;
   gap: 4px;
@@ -56,6 +91,7 @@
   color: var(--text-secondary);
   transition: all 0.15s ease;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .lang-tab:hover {
@@ -74,6 +110,7 @@
   font-size: 15px;
 }
 
+/* ── Actions (run + user) ──────────────────────────────────── */
 .header-actions {
   display: flex;
   align-items: center;
@@ -100,11 +137,10 @@
   cursor: pointer;
   user-select: none;
   transition: opacity 0.15s;
+  flex-shrink: 0;
 }
 
-.user-avatar:hover {
-  opacity: 0.85;
-}
+.user-avatar:hover { opacity: 0.85; }
 
 .user-dropdown {
   display: none;
@@ -152,21 +188,21 @@
   transition: background 0.12s;
 }
 
-.logout-btn:hover {
-  background: rgba(248, 81, 73, 0.1);
-}
+.logout-btn:hover { background: rgba(248, 81, 73, 0.1); }
 
+/* Run button */
 .run-btn {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 18px;
+  padding: 7px 16px;
   background: var(--accent-green);
   color: #0d1117;
   font-weight: 600;
   font-size: 13px;
   border-radius: 6px;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .run-btn:hover:not(:disabled) {
@@ -179,13 +215,9 @@
   cursor: not-allowed;
 }
 
-.run-btn.running {
-  background: var(--accent-orange);
-}
+.run-btn.running { background: var(--accent-orange); }
 
-.run-icon {
-  font-size: 11px;
-}
+.run-icon { font-size: 11px; }
 
 .spinner {
   width: 12px;
@@ -199,4 +231,50 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ── Mobile overrides (< 768px) ────────────────────────────── */
+@media (max-width: 767px) {
+  .header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 12px 0;
+    gap: 6px;
+  }
+
+  .menu-btn { order: 0; }
+  .header-brand { order: 1; }
+  .header-actions { order: 2; margin-left: auto; }
+
+  .lang-tabs {
+    order: 10;
+    flex: unset;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 4px;
+  }
+  .lang-tabs::-webkit-scrollbar { display: none; }
+
+  .lang-tab {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .brand-tagline { display: none; }
+}
+
+/* ── Desktop: hide hamburger ───────────────────────────────── */
+@media (min-width: 768px) {
+  .header {
+    gap: 16px;
+    padding: 0 16px;
+    height: 52px;
+    flex-wrap: nowrap;
+  }
+
+  .menu-btn { display: none; }
 }

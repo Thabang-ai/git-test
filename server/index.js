@@ -36,6 +36,10 @@ function buildLessonContext(lesson) {
 }
 
 app.post('/api/chat', async (req, res) => {
+  if (!process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY === 'your-api-key-here') {
+    return res.status(500).json({ error: 'ANTHROPIC_API_KEY is not set in server/.env' });
+  }
+
   const { messages, lesson, userCode } = req.body;
 
   if (!messages || !Array.isArray(messages)) {
